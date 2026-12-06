@@ -55,26 +55,41 @@ def build(name, opening):
     animate(sparks.transform, "offset_y", [(1, -34), (frames, 45)])
     animate(sparks, "blend_alpha", [(1, 0.28), (42, 0.72), (frames, 0.3)])
 
-    logo = image_strip(editor, "Matte enamel FIGDEN", "logo.png", 3, frames)
-    light = image_strip(editor, "Passing light", "light.png", 4, frames, "ADD")
-    blackout = image_strip(editor, "Transition to black", "black.png", 5, frames)
+    red = image_strip(editor, "FIG / red enamel", "logo-red.png", 3, frames)
+    blue = image_strip(editor, "DEN / blue enamel", "logo-blue.png", 4, frames)
+    light = image_strip(editor, "Passing light", "light.png", 5, frames, "ADD")
+    pulse = image_strip(editor, "Impact flash", "light.png", 6, frames, "ADD")
+    blackout = image_strip(editor, "Transition to black", "black.png", 7, frames)
+    pulse.transform.scale_x = 1.65
+
+    for half, side in ((red, -1), (blue, 1)):
+        if opening:
+            horizontal = [(1, 940), (12, 545), (25, 130), (34, 0), (120, 0)]
+            vertical = [(1, -185), (12, -116), (29, -22), (34, 0), (120, 0)]
+            angle = [(1, .27), (16, .19), (34, 0), (120, 0)]
+            zoom = [(1, 1.21), (25, 1.12), (34, 1.04), (48, 1.0), (120, 1.065)]
+        else:
+            horizontal = [(1, 0), (103, 0), (112, -13), (119, 48), (132, 410), (149, 1060)]
+            vertical = [(1, 0), (112, 0), (125, -68), (149, -229)]
+            angle = [(1, 0), (112, 0), (126, .17), (149, .31)]
+            zoom = [(1, 1.13), (25, 1.0), (103, 1.03), (112, 1.085), (149, 1.22)]
+        animate(half.transform, "offset_x", [(frame, value * side) for frame, value in horizontal])
+        animate(half.transform, "offset_y", [(frame, value * side) for frame, value in vertical])
+        animate(half.transform, "rotation", [(frame, -value * side) for frame, value in angle])
+        scale(half, zoom)
 
     if opening:
-        scale(logo, [(1, 0.78), (32, 1.045), (48, 1), (108, 1.045), (120, 1.08)])
-        animate(logo.transform, "offset_y", [(1, -98), (32, 10), (48, 0), (108, 7)])
-        animate(logo, "blend_alpha", [(1, 0), (12, 0.2), (30, 1), (120, 1)])
-        animate(light.transform, "offset_x", [(21, -930), (52, 930)])
-        animate(light, "blend_alpha", [(21, 0), (34, 0.62), (52, 0)])
-        fade = [(1, 1), (17, 0), (100, 0), (120, 1)]
-        markers = [(1, "Reveal"), (48, "Hero hold"), (100, "Cut to black")]
+        animate(light.transform, "offset_x", [(35, -930), (68, 930)])
+        animate(light, "blend_alpha", [(35, 0), (50, .65), (68, 0)])
+        animate(pulse, "blend_alpha", [(1, 0), (31, 0), (34, .95), (43, 0)])
+        fade = [(1, 1), (12, 0), (103, 0), (120, 1)]
+        markers = [(1, "Split reveal"), (34, "Logo lock"), (48, "Hero hold"), (103, "Cut to black")]
     else:
-        scale(logo, [(1, 1.16), (37, 1.0), (105, 1.035), (135, 0.78), (150, 0.72)])
-        animate(logo.transform, "offset_y", [(1, 47), (37, 0), (105, 0), (150, -46)])
-        animate(logo, "blend_alpha", [(1, 0.5), (20, 1), (111, 1), (147, 0)])
-        animate(light.transform, "offset_x", [(98, 940), (139, -940)])
-        animate(light, "blend_alpha", [(98, 0), (116, 0.55), (139, 0)])
-        fade = [(1, 1), (19, 0), (116, 0), (150, 1)]
-        markers = [(1, "Settle in"), (37, "Hero hold"), (116, "Fade out")]
+        animate(light.transform, "offset_x", [(24, -930), (58, 930)])
+        animate(light, "blend_alpha", [(24, 0), (41, .52), (58, 0)])
+        animate(pulse, "blend_alpha", [(1, 0), (109, 0), (116, .9), (126, 0)])
+        fade = [(1, 1), (16, 0), (129, 0), (150, 1)]
+        markers = [(1, "Settle in"), (25, "Hero hold"), (112, "Split exit"), (129, "Fade out")]
 
     animate(blackout, "blend_alpha", fade)
     for frame, label in markers:
